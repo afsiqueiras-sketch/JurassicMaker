@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show do Milhão - Jurassic Art Maker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --green: #22c55e;
+            --dark-green: #16a34a;
+            --orange: #f97316;
+            --blue: #3b82f6;
+            --dark-blue: #2563eb;
+            --beige: #f8fafc;
+            --dark: #1e293b;
+            --white: #ffffff;
+            --red: #ef4444;
+            
+            /* Cores individuais para as alternativas */
+            --opt-a: #3b82f6; /* Azul */
+            --opt-a-dark: #2563eb;
+            --opt-b: #a855f7; /* Roxo */
+            --opt-b-dark: #9333ea;
+            --opt-c: #f97316; /* Laranja */
+            --opt-c-dark: #ea580c;
+            --opt-d: #14b8a6; /* Verde-água */
+            --opt-d-dark: #0d9488;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #f1f5f9; /* Fundo mais moderno e limpo */
+            color: var(--dark);
+            width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3 { font-family: 'Fredoka One', cursive; }
+
+        .btn {
+            background-color: var(--green);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.8rem;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--dark-green);
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin: 10px;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 var(--dark-green);
+        }
+
+        .btn-orange { background-color: var(--orange); box-shadow: 0 6px 0 #ea580c; }
+        .btn-blue { background-color: var(--blue); box-shadow: 0 6px 0 var(--dark-blue); }
+        .btn-red { background-color: var(--red); box-shadow: 0 6px 0 #dc2626; }
+
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .active { display: flex; }
+
+        /* HEADER & ROBOT */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 96%;
+            margin: 20px auto 0 auto;
+            padding: 20px 40px;
+            background-color: var(--white);
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            position: absolute;
+            top: 0; left: 2%;
+            height: 120px;
+            z-index: 10;
+        }
+
+        .robot-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .robot {
+            font-size: 4.5rem;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        .speech-bubble {
+            background: #f8fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 15px 25px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            position: relative;
+            max-width: 500px;
+            color: #334155;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 10px 15px 10px 0;
+            border-style: solid;
+            border-color: transparent #e2e8f0 transparent transparent;
+        }
+
+        /* HOME */
+        #home h1 { font-size: 5.5rem; color: var(--dark-green); text-shadow: 3px 3px 0 #bbf7d0; margin-bottom: 10px;}
+        #home h2 { font-size: 2.5rem; color: var(--blue); margin-bottom: 40px; text-align: center;}
+        .home-icons { font-size: 4rem; margin-bottom: 30px; letter-spacing: 20px; }
+
+        /* GAME BOARD */
+        .game-layout {
+            display: flex;
+            width: 100%;
+            max-width: 1600px;
+            min-height: calc(100vh - 160px);
+            margin-top: 150px;
+            gap: 30px;
+            padding: 0 40px;
+        }
+
+        .sidebar {
+            width: 28%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* PAINEL DA EQUIPE DA VEZ */
+        #current-team-display {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            text-align: center;
+            border: 4px solid var(--orange);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .team-score {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 15px 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .team-score.active-turn {
+            border-color: var(--orange);
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);
+            transform: scale(1.03);
+            background-color: #fffaf5;
+        }
+
+        /* BOTÕES DE AJUDA */
+        .lifelines {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+        .lifeline-btn {
+            background: white; color: var(--dark-blue); 
+            border: 2px solid #cbd5e1; border-radius: 12px;
+            padding: 12px; cursor: pointer; font-size: 1.1rem; font-weight: 800;
+            box-shadow: 0 4px 0 #cbd5e1; transition: all 0.1s; text-align: left;
+        }
+        .lifeline-btn:active:not(:disabled) {
+            transform: translateY(4px); box-shadow: 0 0px 0 #cbd5e1;
+        }
+        .lifeline-btn:disabled { 
+            background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0;
+            box-shadow: 0 4px 0 #e2e8f0; cursor: not-allowed; opacity: 0.7; 
+        }
+
+        /* ANIMAÇÃO DE VIRAR PÁGINA E CARD PRINCIPAL */
+        .main-board-container {
+            width: 72%;
+            perspective: 2000px; /* Para o efeito 3D */
+        }
+        
+        .main-board {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transform-style: preserve-3d;
+            border: 1px solid #f1f5f9;
+        }
+
+        @keyframes turnPageOut {
+            from { transform: rotateY(0deg); opacity: 1; transform-origin: left; }
+            to { transform: rotateY(-90deg); opacity: 0; transform-origin: left; }
+        }
+        @keyframes turnPageIn {
+            from { transform: rotateY(90deg); opacity: 0; transform-origin: right; }
+            to { transform: rotateY(0deg); opacity: 1; transform-origin: right; }
+        }
+
+        .question-category { font-size: 1.8rem; color: #64748b; font-weight: 900; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px;}
+        .question-points { font-size: 1.6rem; color: var(--dark-green); margin-bottom: 30px; font-weight: 900; background: #dcfce7; padding: 5px 20px; border-radius: 20px; display: inline-block;}
+        .question-text { font-size: 3.2rem; font-weight: 900; margin-bottom: 40px; color: var(--dark); line-height: 1.3;}
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+            padding-bottom: 20px;
+        }
+
+        .option {
+            color: white;
+            border: none;
+            padding: 25px 30px;
+            font-size: 2.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 900;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            min-height: 120px;
+        }
+        .option:hover { filter: brightness(1.1); transform: translateY(-3px); }
+        .option:active { transform: translateY(5px); }
+
+        /* Estilos individuais das opções (Moderno) */
+        .opt-0 { background-color: var(--opt-a); box-shadow: 0 8px 0 var(--opt-a-dark); }
+        .opt-1 { background-color: var(--opt-b); box-shadow: 0 8px 0 var(--opt-b-dark); }
+        .opt-2 { background-color: var(--opt-c); box-shadow: 0 8px 0 var(--opt-c-dark); }
+        .opt-3 { background-color: var(--opt-d); box-shadow: 0 8px 0 var(--opt-d-dark); }
+
+        /* Correto e Errado sobressaem as cores originais */
+        .option.correct { background-color: var(--green) !important; box-shadow: 0 8px 0 var(--dark-green) !important; animation: pulse 0.5s infinite; }
+        .option.wrong { background-color: var(--red) !important; box-shadow: 0 8px 0 #b91c1c !important; }
+        .option.hidden { visibility: hidden; }
+
+        .desafio-maker { font-size: 2.5rem; text-align: left; background: #fffbeb; padding: 40px; border-radius: 25px; border: 4px dashed #fcd34d; width: 90%; margin-bottom: 40px; color: #78350f; font-weight: bold;}
+
+        /* CONFIG & PANEL */
+        .form-group { margin-bottom: 20px; font-size: 1.5rem; text-align: left;}
+        input, select, textarea { font-size: 1.5rem; padding: 15px; border-radius: 15px; border: 2px solid #cbd5e1; width: 100%; outline: none; background: #f8fafc;}
+        input:focus, select:focus { border-color: var(--blue); }
+        
+        /* CONFETTI */
+        .confetti {
+            position: fixed; width: 15px; height: 15px; background-color: #f00; z-index: 1000;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- HOME SCREEN -->
+    <div id="home" class="screen active">
+        <div class="home-icons">🦖 🦴 🏛 ⚡ 🤖</div>
+        <h1>SHOW DO MILHÃO</h1>
+        <h2>Jurassic Art Maker</h2>
+        <p style="font-size: 2rem; margin-bottom: 50px; color: #475569; font-weight: bold;">"Vamos descobrir quem será o Mestre do Museu Jurássico!"</p>
+        <button class="btn" style="font-size: 2.5rem; padding: 20px 50px;" onclick="showScreen('config')">▶ Iniciar Jogo</button>
+        <button class="btn btn-blue" onclick="showScreen('teacher-panel')">⚙ Painel do Professor</button>
+    </div>
+
+    <!-- CONFIG SCREEN -->
+    <div id="config" class="screen">
+        <div style="background: white; padding: 40px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 800px; text-align: center;">
+            <h2 style="font-size: 3rem; margin-bottom: 20px; color: var(--dark-blue);">Configuração das Equipes</h2>
+            <div class="form-group" style="margin-bottom: 30px;">
+                <label style="font-weight: 800; color: #475569;">Quantas equipes vão jogar?</label>
+                <select id="team-count" onchange="renderTeamInputs()">
+                    <option value="2">2 Equipes</option>
+                    <option value="3">3 Equipes</option>
+                    <option value="4">4 Equipes</option>
+                    <option value="5">5 Equipes</option>
+                </select>
+            </div>
+            <div id="team-inputs" style="width: 100%;"></div>
+            <div style="margin-top: 30px;">
+                <button class="btn" style="font-size: 2rem; padding: 15px 40px;" onclick="startGame()">VAMOS LÁ!</button>
+                <button class="btn btn-red" onclick="showScreen('home')">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game" class="screen" style="padding: 0; justify-content: flex-start;">
+        <div class="header">
+            <div class="robot-container">
+                <div class="robot">🤖🦖</div>
+                <div class="speech-bubble" id="robot-speech">Bem-vindos ao Museu Jurassic Art Maker!</div>
+            </div>
+            <div id="round-info" style="font-size: 2.5rem; font-family: 'Fredoka One'; color: var(--orange); text-transform: uppercase;">Atenção!</div>
+        </div>
+
+        <div class="game-layout">
+            <div class="sidebar" id="scoreboard">
+                
+                <!-- PAINEL DA EQUIPE DA VEZ -->
+                <div id="current-team-display">
+                    <div style="font-size: 1.4rem; color: #64748b; font-weight: 900; margin-bottom: 5px; text-transform: uppercase;">A VEZ É DA:</div>
+                    <div id="current-team-icon" style="font-size: 6rem; margin: 0; text-shadow: 0 5px 10px rgba(0,0,0,0.1);">🦖</div>
+                    <div id="current-team-name" style="font-size: 2.8rem; font-family: 'Fredoka One', cursive; color: var(--dark); line-height: 1;">Equipe 1</div>
+                </div>
+                
+                <h2 style="text-align: center; margin-top: 5px; color: #475569;">Placar Geral</h2>
+                <div id="scoreboard-list">
+                    <!-- Scores das equipes entrarão aqui -->
+                </div>
+            </div>
+            
+            <div class="main-board-container">
+                <div class="main-board" id="board-container">
+                    <div class="question-category" id="q-category">Galeria dos Fósseis</div>
+                    <div class="question-points" id="q-points">Valendo 10 pontos</div>
+                    
+                    <div style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
+                        <button id="btn-speak" class="btn btn-blue" style="font-size: 1.2rem; padding: 10px 20px; border-radius: 12px; margin: 0;" onclick="readQuestionAndOptions()">🔊 Ouvir Pergunta</button>
+                    </div>
+
+                    <div class="question-text" id="q-text">O que é um fóssil?</div>
+                    
+                    <div id="options-container" class="options-grid">
+                        <!-- Options injected here -->
+                    </div>
+
+                    <div id="desafio-container" style="display: none; flex-direction: column; align-items: center; width: 100%;">
+                        <div class="desafio-maker" id="desafio-text"></div>
+                        <div style="display: flex; gap: 20px;">
+                            <button class="btn" style="font-size: 2.5rem; padding: 20px 50px;" onclick="checkDesafio(true)">✅ Acertou</button>
+                            <button class="btn btn-red" style="font-size: 2.5rem; padding: 20px 50px;" onclick="checkDesafio(false)">❌ Errou</button>
+                        </div>
+                    </div>
+
+                    <!-- BOTÃO PRÓXIMA PERGUNTA -->
+                    <button id="next-btn" class="btn btn-orange" style="display: none; margin-top: 30px; font-size: 2.2rem; padding: 20px; width: 100%; max-width: 600px; border-radius: 20px;" onclick="nextTurn()">Próxima Pergunta ➡</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end" class="screen">
+        <h1 style="font-size: 6rem; color: var(--orange); text-shadow: 4px 4px 0 #fde68a;">🎉 Parabéns! 🎉</h1>
+        <h2 style="font-size: 3rem; margin-top: 20px; color: var(--dark-blue);">Vocês concluíram o Museu!</h2>
+        
+        <div id="podium" style="margin: 40px 0; font-size: 3rem; text-align: center; line-height: 2; background: white; padding: 40px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); width: 80%; max-width: 800px;">
+            <!-- Podium injected here -->
+        </div>
+
+        <button class="btn" style="font-size: 2.5rem; padding: 20px 50px;" onclick="location.reload()">🔄 Jogar Novamente</button>
+    </div>
+
+    <!-- TEACHER PANEL -->
+    <div id="teacher-panel" class="screen">
+        <div id="login-area" style="background: white; padding: 50px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center;">
+            <h2 style="font-size: 2.5rem; color: var(--dark-blue); margin-bottom: 30px;">Área do Professor</h2>
+            <input type="password" id="teacher-pwd" placeholder="Senha (maker123)" style="width: 300px; text-align: center; font-size: 1.8rem; margin-bottom: 30px;">
+            <br>
+            <button class="btn" style="font-size: 1.5rem;" onclick="loginTeacher()">Entrar</button>
+            <button class="btn btn-red" style="font-size: 1.5rem;" onclick="showScreen('home')">Voltar</button>
+        </div>
+        
+        <div id="panel-area" style="display: none; width: 95%; height: 95%; flex-direction: column; background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+            <h2 style="color: var(--dark-blue);">Gerenciar Banco de Perguntas</h2>
+            <div style="display: flex; gap: 10px; margin: 20px 0;">
+                <button class="btn-blue btn" onclick="exportJSON()" style="font-size: 1.2rem; border-radius: 10px;">📥 Exportar JSON</button>
+                <input type="file" id="import-file" style="display:none" onchange="importJSON(event)">
+                <button class="btn-orange btn" onclick="document.getElementById('import-file').click()" style="font-size: 1.2rem; border-radius: 10px;">📤 Importar JSON</button>
+                <button class="btn-red btn" onclick="showScreen('home')" style="font-size: 1.2rem; border-radius: 10px; margin-left: auto;">Sair</button>
+            </div>
+            <textarea id="json-editor" style="flex: 1; font-family: monospace; font-size: 1.3rem; padding: 20px; border-radius: 15px; border: 2px solid #e2e8f0; background: #f8fafc; resize: none;"></textarea>
+            <button class="btn" style="font-size: 1.5rem; margin-top: 20px;" onclick="saveJSON()">💾 Salvar Alterações</button>
+        </div>
+    </div>
+
+    <script>
+        // AUDIO CONTEXT
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+
+        // DATABASE DE PERGUNTAS INICIAL
+        let questionBank = [
+            { category: "Galeria dos Fósseis", points: 10, type: "quiz", q: "O que é um fóssil?", options: ["Restos de animais e plantas antigas", "Um tipo de pedra preciosa", "Um brinquedo de plástico", "Uma estrela cadente"], answer: 0 },
+            { category: "Galeria dos Fósseis", points: 20, type: "quiz", q: "Onde encontramos fósseis com mais facilidade?", options: ["Nas nuvens", "Em rochas sedimentares", "No meio do asfalto", "Dentro de vulcões ativos"], answer: 1 },
+            { category: "Galeria Mary Anning", points: 30, type: "quiz", q: "Quem foi Mary Anning?", options: ["Uma astronauta famosa", "Uma rainha da Inglaterra", "Uma garota apaixonada por fósseis e grande paleontóloga", "A inventora do computador"], answer: 2 },
+            { category: "Galeria Mary Anning", points: 40, type: "quiz", q: "Qual era a principal atividade de Mary Anning?", options: ["Pintar quadros abstratos", "Caçar e estudar fósseis na praia", "Construir robôs", "Plantar árvores frutíferas"], answer: 1 },
+            { category: "Galeria dos Fósseis", points: 50, type: "quiz", q: "Como a maioria dos fósseis é formada?", options: ["Congelados no espaço", "Soterrados por sedimentos ao longo de milhares de anos", "Secando ao sol em poucos dias", "Feitos em laboratório de química"], answer: 1 },
+            
+            { category: "Galeria do Museu", points: 10, type: "quiz", q: "Qual é a função de um museu?", options: ["Vender roupas antigas", "Preservar a história, a ciência e a arte", "Servir como parque de diversões", "Esconder tesouros secretos"], answer: 1 },
+            { category: "Galeria do Museu", points: 20, type: "quiz", q: "Para que serve uma placa informativa em um museu?", options: ["Para decorar a parede", "Para ensinar sobre a peça em exposição", "Para apoiar copos", "Para fazer sombra no fóssil"], answer: 1 },
+            { category: "Galeria do Museu", points: 30, type: "quiz", q: "O que significa 'preservar' o patrimônio?", options: ["Jogar fora o que é velho", "Pintar tudo de cores novas", "Cuidar e proteger para o futuro", "Vender para comprar doces"], answer: 2 },
+
+            { category: "Laboratório Maker", points: 10, type: "quiz", q: "Para que serve uma protoboard?", options: ["Para surfar", "Para cortar legumes", "Para montar circuitos elétricos sem precisar soldar", "Para iluminar a sala"], answer: 2 },
+            { category: "Laboratório Maker", points: 20, type: "quiz", q: "Qual lado do LED é o positivo?", options: ["A perna mais curta (cátodo)", "A perna mais longa (ânodo)", "A perna de plástico", "O LED não tem lados"], answer: 1 },
+            { category: "Laboratório Maker", points: 30, type: "quiz", q: "Para que serve um resistor no circuito?", options: ["Para aumentar a energia", "Para proteger o LED de queimar, controlando a energia", "Para fazer barulho", "Para mudar a cor do LED"], answer: 1 },
+            { category: "Laboratório Maker", points: 40, type: "quiz", q: "O que acontece se ligarmos o LED invertido?", options: ["Ele explode", "Ele acende mais forte", "A bateria descarrega", "Ele simplesmente não acende"], answer: 3 },
+            { category: "Laboratório Maker", points: 50, type: "quiz", q: "Geralmente, qual cor de fio (jumper) usamos para o POSITIVO?", options: ["Vermelho", "Preto", "Branco", "Verde"], answer: 0 },
+
+            { category: "Galeria da Sustentabilidade", points: 10, type: "quiz", q: "O que é reciclagem?", options: ["Jogar lixo no rio", "Transformar materiais usados em novos produtos", "Queimar papelão", "Guardar lixo debaixo da cama"], answer: 1 },
+            { category: "Galeria da Sustentabilidade", points: 20, type: "quiz", q: "O petróleo é considerado um...", options: ["Combustível renovável", "Combustível fóssil", "Alimento saudável", "Vitamina mineral"], answer: 1 },
+            { category: "Galeria da Sustentabilidade", points: 30, type: "quiz", q: "Qual dessas atitudes ajuda nosso planeta?", options: ["Deixar a luz sempre acesa", "Usar sacolas de plástico uma única vez", "Economizar água e separar o lixo", "Desperdiçar comida no almoço"], answer: 2 },
+
+            { category: "Hall do Desafio", points: 100, type: "desafio", q: "Desafio 1: Monte corretamente na Protoboard um circuito utilizando:<br><br>• 1 LED<br>• 1 Resistor<br>• Jumpers<br>• Suporte de Bateria", options: [], answer: 0 },
+            { category: "Hall do Desafio", points: 100, type: "desafio", q: "Desafio 2: Mostre para o professor como identificar a perna POSITIVA e a perna NEGATIVA de um LED usando apenas a visão.", options: [], answer: 0 }
+        ];
+
+        if(localStorage.getItem('jurassicQuestions')) {
+            questionBank = JSON.parse(localStorage.getItem('jurassicQuestions'));
+        }
+
+        let teams = [];
+        let currentTeamIndex = 0;
+        let availableQuestions = [];
+        let currentQuestion = null;
+        let canAnswer = false;
+
+        // Paleta base para o contorno das equipes
+        const colors = ['#f43f5e', '#3b82f6', '#22c55e', '#f97316', '#a855f7'];
+        const emojiList = ['🦖', '🦕', '🦴', '🌋', '💡', '⚡', '🤖', '🔍', '⛺', '🧭', '🌎', '🛠'];
+        
+        const robotPhrases = [
+            "Excelente descoberta!", "Todo cientista aprende com os erros!", 
+            "Nossa, que inteligência jurássica!", "Os dinossauros estão orgulhosos!"
+        ];
+
+        function showScreen(id) {
+            window.speechSynthesis.cancel(); 
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'config') renderTeamInputs();
+        }
+
+        function renderTeamInputs() {
+            const count = parseInt(document.getElementById('team-count').value);
+            const container = document.getElementById('team-inputs');
+            container.innerHTML = '';
+            
+            for(let i = 0; i < count; i++) {
+                let optionsHTML = emojiList.map((emoji, idx) => {
+                    return `<option value="${emoji}" ${idx === i ? 'selected' : ''}>${emoji}</option>`;
+                }).join('');
+
+                container.innerHTML += `
+                    <div class="form-group" style="display: flex; gap: 15px; align-items: center; background: #fff; padding: 20px; border-radius: 20px; margin-bottom: 15px; border: 2px solid #e2e8f0; border-left: 8px solid ${colors[i]}; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                        <div style="flex: 1;">
+                            <label style="color: #475569; font-weight: 900;">Nome da Equipe ${i+1}:</label>
+                            <input type="text" id="team-name-${i}" value="Equipe ${i+1}" style="margin-top: 10px; font-weight: bold;">
+                        </div>
+                        <div style="width: 140px;">
+                            <label style="color: #475569; font-weight: 900;">Ícone:</label>
+                            <select id="team-icon-${i}" style="margin-top: 10px; font-size: 2.2rem; text-align: center; cursor: pointer;">
+                                ${optionsHTML}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function startGame() {
+            const count = parseInt(document.getElementById('team-count').value);
+            teams = [];
+            for(let i = 0; i < count; i++) {
+                teams.push({
+                    name: document.getElementById(`team-name-${i}`).value,
+                    icon: document.getElementById(`team-icon-${i}`).value,
+                    color: colors[i],
+                    score: 0,
+                    lifelines: { half: true, team: true, skip: true }
+                });
+            }
+            
+            availableQuestions = [...questionBank].sort(() => Math.random() - 0.5);
+            currentTeamIndex = 0;
+            
+            showScreen('game');
+            updateScoreboard();
+            loadNextQuestion();
+        }
+
+        function updateScoreboard() {
+            const activeTeam = teams[currentTeamIndex];
+            
+            document.getElementById('current-team-icon').innerText = activeTeam.icon;
+            document.getElementById('current-team-name').innerText = activeTeam.name;
+            document.getElementById('current-team-name').style.color = activeTeam.color;
+            document.getElementById('current-team-display').style.borderColor = activeTeam.color;
+
+            const boardList = document.getElementById('scoreboard-list');
+            boardList.innerHTML = '';
+            
+            teams.forEach((team, index) => {
+                const isActive = index === currentTeamIndex ? 'active-turn' : '';
+                boardList.innerHTML += `
+                    <div class="team-score ${isActive}" style="border-left: 10px solid ${team.color}; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span style="font-size: 2.5rem;">${team.icon}</span>
+                            <div>
+                                <div style="color: #475569; font-weight: 900;">${team.name}</div>
+                                <div style="font-size: 2.2rem; font-family: 'Fredoka One'; color: ${team.color};">${team.score} pts</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lifelines" id="life-${index}" style="display: ${isActive ? 'flex' : 'none'};">
+                        <button class="lifeline-btn" onclick="useLifeline('half')" ${!team.lifelines.half ? 'disabled' : ''}>✂ Eliminar 2 Alternativas</button>
+                        <button class="lifeline-btn" onclick="useLifeline('team')" ${!team.lifelines.team ? 'disabled' : ''}>👥 Consultar Equipe</button>
+                        <button class="lifeline-btn" onclick="useLifeline('skip')" ${!team.lifelines.skip ? 'disabled' : ''}>⏭ Pular Pergunta</button>
+                    </div>
+                `;
+            });
+        }
+
+        function changeRobotSpeech(text) {
+            document.getElementById('robot-speech').innerText = text;
+        }
+
+        // SISTEMA DE ANIMAÇÃO: VIRAR PÁGINA
+        function triggerPageTurn(callback) {
+            const board = document.getElementById('board-container');
+            board.style.animation = 'turnPageOut 0.4s ease-in forwards';
+            
+            setTimeout(() => {
+                callback(); 
+                board.style.animation = 'turnPageIn 0.4s ease-out forwards';
+            }, 400);
+        }
+
+        function loadNextQuestion() {
+            window.speechSynthesis.cancel(); 
+            document.getElementById('next-btn').style.display = 'none'; 
+
+            if (availableQuestions.length === 0) {
+                endGame();
+                return;
+            }
+
+            canAnswer = true;
+            currentQuestion = availableQuestions.pop();
+            
+            document.getElementById('q-category').innerText = currentQuestion.category;
+            document.getElementById('q-points').innerText = `Valendo ${currentQuestion.points} pontos`;
+            document.getElementById('q-text').innerHTML = currentQuestion.q;
+
+            changeRobotSpeech(`Atenção ${teams[currentTeamIndex].name}! ` + (currentQuestion.type === 'desafio' ? "Hora do Desafio Maker!" : "Qual é a resposta?"));
+
+            const optContainer = document.getElementById('options-container');
+            const desContainer = document.getElementById('desafio-container');
+
+            if (currentQuestion.type === 'desafio') {
+                optContainer.style.display = 'none';
+                desContainer.style.display = 'flex';
+                document.getElementById('desafio-text').innerHTML = currentQuestion.q;
+                document.getElementById('q-text').style.display = 'none';
+            } else {
+                optContainer.style.display = 'grid';
+                desContainer.style.display = 'none';
+                document.getElementById('q-text').style.display = 'block';
+                optContainer.innerHTML = '';
+                
+                currentQuestion.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    // Aplica a classe de cor moderna correspondente (opt-0, opt-1, opt-2, opt-3)
+                    btn.className = `option opt-${index}`; 
+                    btn.innerText = opt;
+                    btn.onclick = () => handleAnswer(index, btn);
+                    optContainer.appendChild(btn);
+                });
+            }
+        }
+
+        function handleAnswer(index, btnEl) {
+            window.speechSynthesis.cancel(); 
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const isCorrect = index === currentQuestion.answer;
+            
+            if (isCorrect) {
+                btnEl.classList.add('correct');
+                teams[currentTeamIndex].score += currentQuestion.points;
+                playSound('correct');
+                createConfetti();
+                changeRobotSpeech("Resposta EXATA! " + robotPhrases[Math.floor(Math.random() * robotPhrases.length)]);
+            } else {
+                btnEl.classList.add('wrong');
+                const btns = document.querySelectorAll('.option');
+                btns[currentQuestion.answer].classList.add('correct');
+                playSound('wrong');
+                changeRobotSpeech("Ops, resposta errada! Todo cientista aprende com os erros!");
+            }
+
+            updateScoreboard();
+            document.getElementById('next-btn').style.display = 'block'; 
+        }
+
+        function checkDesafio(isCorrect) {
+            window.speechSynthesis.cancel(); 
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            if (isCorrect) {
+                teams[currentTeamIndex].score += currentQuestion.points;
+                playSound('correct');
+                createConfetti();
+                changeRobotSpeech("Desafio concluído com sucesso! Excelente!");
+            } else {
+                playSound('wrong');
+                changeRobotSpeech("A montagem não funcionou desta vez, mas não desista!");
+            }
+            updateScoreboard();
+            document.getElementById('next-btn').style.display = 'block'; 
+        }
+
+        function nextTurn() {
+            triggerPageTurn(() => {
+                currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+                updateScoreboard();
+                loadNextQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' }); 
+            });
+        }
+
+        function useLifeline(type) {
+            const team = teams[currentTeamIndex];
+            if (!team.lifelines[type]) return;
+            
+            team.lifelines[type] = false;
+            updateScoreboard();
+
+            if (type === 'half') {
+                if (currentQuestion.type !== 'quiz') {
+                    changeRobotSpeech("Esta ajuda só funciona em perguntas de múltipla escolha!");
+                    return;
+                }
+                const btns = document.querySelectorAll('.option');
+                let removed = 0;
+                btns.forEach((btn, idx) => {
+                    if (idx !== currentQuestion.answer && removed < 2) {
+                        btn.style.visibility = 'hidden';
+                        removed++;
+                    }
+                });
+                changeRobotSpeech("Ajuda ativada! Duas alternativas erradas foram removidas. Pensem bem!");
+            
+            } else if (type === 'team') {
+                changeRobotSpeech("A equipe tem tempo livre agora para debater e descobrir a resposta juntos!");
+            
+            } else if (type === 'skip') {
+                changeRobotSpeech("Tudo bem, vamos pular esta e tentar uma nova pergunta!");
+                triggerPageTurn(() => {
+                    loadNextQuestion();
+                });
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 60; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 4000);
+            }
+        }
+
+        function endGame() {
+            showScreen('end');
+            
+            const sortedTeams = [...teams].sort((a, b) => b.score - a.score);
+            const podium = document.getElementById('podium');
+            podium.innerHTML = '';
+            
+            const medals = ['🥇 1º Lugar', '🥈 2º Lugar', '🥉 3º Lugar'];
+            
+            sortedTeams.forEach((t, i) => {
+                const medal = i < 3 ? medals[i] : `${i+1}º Lugar`;
+                podium.innerHTML += `
+                    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 20px; border-bottom: 2px dashed #e2e8f0; padding-bottom: 15px;">
+                        <span style="font-size: 4rem;">${t.icon}</span>
+                        <span style="color: ${t.color}; font-weight: 900; font-family: 'Fredoka One';">${medal}: ${t.name}</span> 
+                        <span style="color: #475569;">- ${t.score} pts</span>
+                    </div>
+                `;
+            });
+
+            createConfetti();
+            playSound('correct');
+        }
+
+        // --- PAINEL DO PROFESSOR ---
+        function loginTeacher() {
+            if (document.getElementById('teacher-pwd').value === 'maker123') {
+                document.getElementById('login-area').style.display = 'none';
+                document.getElementById('panel-area').style.display = 'flex';
+                document.getElementById('json-editor').value = JSON.stringify(questionBank, null, 4);
+            } else {
+                alert("Senha incorreta!");
+            }
+        }
+
+        function saveJSON() {
+            try {
+                const newData = JSON.parse(document.getElementById('json-editor').value);
+                if (Array.isArray(newData)) {
+                    questionBank = newData;
+                    localStorage.setItem('jurassicQuestions', JSON.stringify(questionBank));
+                    alert("Banco de perguntas salvo com sucesso!");
+                } else {
+                    alert("Erro: O formato precisa ser uma lista (Array) de perguntas.");
+                }
+            } catch (e) {
+                alert("Erro no formato JSON! Verifique vírgulas e aspas.\n" + e.message);
+            }
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questionBank, null, 4));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href",     dataStr);
+            downloadAnchorNode.setAttribute("download", "banco_perguntas_jurassic.json");
+            document.body.appendChild(downloadAnchorNode); 
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        document.getElementById('json-editor').value = JSON.stringify(importedData, null, 4);
+                        saveJSON();
+                    } else {
+                        alert("Arquivo inválido.");
+                    }
+                } catch(err) {
+                    alert("Erro ao ler arquivo JSON.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- SISTEMA DE NARRAÇÃO ---
+        function speakText(text) {
+            window.speechSynthesis.cancel(); 
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR'; 
+            utterance.rate = 0.9;     
+            utterance.pitch = 1.1;    
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function readQuestionAndOptions() {
+            if (!currentQuestion) return;
+            
+            let textToRead = currentQuestion.q.replace(/<[^>]*>?/gm, ''); 
+            
+            if (currentQuestion.type === 'quiz') {
+                textToRead += "... As alternativas são... ";
+                
+                const btns = document.querySelectorAll('.option');
+                btns.forEach((btn, index) => {
+                    if (btn.style.visibility !== 'hidden') {
+                        textToRead += `Opção ${index + 1}: ${currentQuestion.options[index]}... `;
+                    }
+                });
+            }
+            
+            speakText(textToRead);
+        }
+    </script>
+</body>
+</html>
